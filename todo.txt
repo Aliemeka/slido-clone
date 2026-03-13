@@ -1,0 +1,6 @@
+- User sign up, email and password
+- Create a room, (authenticated required)
+- Add questions 1 by 1 with options, (Created a question entity,
+                               bulk insert options with id of the question created)
+- Allow voters to join room
+- Vote logic 

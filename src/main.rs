@@ -1,9 +1,13 @@
 mod app;
 mod config;
 mod errors;
+mod handler;
+mod headers;
 mod models;
 mod router;
+mod services;
 mod state;
+mod utils;
 
 use dotenvy::dotenv;
 

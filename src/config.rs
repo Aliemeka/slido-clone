@@ -26,6 +26,6 @@ impl AppConfig {
     }
 }
 
-fn get_env_vars(key: String) -> Result<String, AppError> {
+pub fn get_env_vars(key: String) -> Result<String, AppError> {
     std::env::var(&key).map_err(|_| AppError::MissingEnvVar(key))
 }

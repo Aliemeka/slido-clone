@@ -1,7 +1,11 @@
+use crate::{config::get_env_vars, errors::AppError, utils::generate_random_string};
 use chrono::{DateTime, Utc};
-use serde::Serialize;
+use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
+use serde::{Deserialize, Serialize};
 use sqlx::prelude::FromRow;
 use uuid::Uuid;
+
+/// Emtities
 
 #[derive(FromRow, Serialize)]
 pub struct Owner {
@@ -21,6 +25,18 @@ pub struct Room {
     pub link: String,
     pub room_owner: Uuid,
     pub created_at: DateTime<Utc>,
+}
+
+impl Room {
+    pub fn new(name: String, room_owner: Uuid) -> Self {
+        Self {
+            id: Uuid::new_v4(),
+            name,
+            link: generate_random_string(6),
+            room_owner,
+            created_at: Utc::now(),
+        }
+    }
 }
 
 #[derive(FromRow, Serialize)]
@@ -61,4 +77,73 @@ pub struct Votes {
     pub option_id: Uuid,
     pub voter_id: Uuid,
     pub created_at: DateTime<Utc>,
+}
+
+// Auth claims
+
+#[derive(Serialize, Deserialize)]
+pub struct Claims {
+    pub sub: String, // Subject (user ID)
+    pub exp: usize,  // Expiration time (as a timestamp)
+}
+
+impl Claims {
+    pub fn new(id: String) -> Self {
+        Claims {
+            sub: id,
+            exp: Utc::now().timestamp() as usize + (60 * 60 * 3), // Token valid for 3 hours
+        } // Token valid for 3 hours
+    }
+
+    pub fn generate_token(&self) -> Result<String, AppError> {
+        let header = Header::new(Algorithm::HS256);
+
+        let secret_key = get_env_vars("SECRET_KEY".to_string())?;
+        let encoding_key = EncodingKey::from_secret(secret_key.as_bytes());
+        encode(&header, &self, &encoding_key)
+            .map_err(|_| AppError::InternalServerError("Token generation failed".to_string()))
+    }
+}
+
+// Data Transfer Objects (DTOs)
+
+#[derive(Serialize, Deserialize)]
+pub struct CreateOwner {
+    pub name: String,
+    pub email: String,
+    pub password: String,
+}
+
+#[derive(Serialize)]
+pub struct OwnerResponse {
+    pub id: Uuid,
+    pub name: String,
+    pub email: String,
+    pub joined_at: DateTime<Utc>,
+}
+
+#[derive(Deserialize)]
+pub struct OwnerCredentials {
+    pub email: String,
+    pub password: String,
+}
+
+#[derive(Serialize)]
+pub struct OwnerLoginResponse {
+    pub token: String,
+}
+
+#[derive(Deserialize)]
+pub struct CreateRoom {
+    pub name: String,
+}
+
+#[derive(Serialize)]
+pub struct RoomsListResponse {
+    pub rooms: Vec<Room>,
+}
+
+#[derive(Deserialize)]
+pub struct JoinRoomRequest {
+    pub name: String,
 }

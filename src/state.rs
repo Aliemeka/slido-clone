@@ -4,7 +4,7 @@ use std::sync::Arc;
 use sqlx::SqlitePool;
 
 pub struct AppState {
-    db_pool: SqlitePool,
+    pub db_pool: SqlitePool,
 }
 
 impl AppState {
