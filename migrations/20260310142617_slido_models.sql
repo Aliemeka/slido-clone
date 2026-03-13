@@ -1,0 +1,60 @@
+CREATE TABLE IF NOT EXISTS owners (
+    id UUID PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE IF NOT EXISTS rooms (
+    id UUID PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    link VARCHAR(255) NOT NULL,
+    room_owner UUID NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (room_owner) REFERENCES owners(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE IF NOT EXISTS questions (
+    id UUID PRIMARY KEY,
+    number INTEGER NOT NULL CHECK (number > 0),
+    content TEXT NOT NULL,
+    room_id UUID NOT NULL,
+    author_id UUID NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE,
+    FOREIGN KEY (author_id) REFERENCES owners(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE IF NOT EXISTS options (
+    id UUID PRIMARY KEY,
+    number INTEGER NOT NULL CHECK (number > 0),
+    content TEXT NOT NULL,
+    question_id UUID NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE IF NOT EXISTS voters (
+    id UUID PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    room_id UUID NOT NULL,
+    joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE IF NOT EXISTS votes (
+    id UUID PRIMARY KEY,
+    question_id UUID NOT NULL,
+    voter_id UUID NOT NULL,
+    option_id UUID NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (voter_id) REFERENCES voters(id) ON DELETE CASCADE,
+    FOREIGN KEY (option_id) REFERENCES options(id) ON DELETE CASCADE,
+    FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+);
